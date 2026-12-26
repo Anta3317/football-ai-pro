@@ -1,28 +1,22 @@
-# FOOTBALL AI PRO — Starter
+# FOOTBALL AI PRO — Starter v2
 
 ## Τι περιλαμβάνει
-- Web dashboard με Streamlit
-- Απλό baseline Poisson για 1X2, Over 2.5 και BTTS
-- Fair odds και Expected Value για 1X2
-- Score probability matrix
+- Αυτόματη λήψη προγράμματος και αποτελεσμάτων Premier League από OpenFootball.
+- Λίστα επερχόμενων αγώνων με εκτιμήσεις 1X2, Over 2.5 και BTTS.
+- Αναλυτική σελίδα ανά αγώνα: Poisson probabilities, fair odds και προαιρετικό EV με χειροκίνητες αποδόσεις.
+- Paper mode — δεν τοποθετεί στοιχήματα.
+
+## Εγκατάσταση
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Πηγή δεδομένων
+OpenFootball football.json:
+https://github.com/openfootball/football.json
+
+Η εφαρμογή διαβάζει αυτόματα το αρχείο της τρέχουσας σεζόν. Τα δεδομένα μπορεί να έχουν καθυστέρηση ή ελλείψεις. Δεν παρέχονται live odds, xG, lineups ή injuries.
 
 ## Σημαντικό
-Η έκδοση αυτή είναι πρωτότυπο εκπαιδευτικό εργαλείο. Δεν έχει ακόμη ιστορική
-εκπαίδευση, calibration, live δεδομένα ή αποδεδειγμένο πλεονέκτημα. Χρησιμοποίησέ
-το μόνο σε paper mode μέχρι να ολοκληρωθούν backtesting και αξιολόγηση.
-
-## Εύκολη εκκίνηση με Streamlit Community Cloud
-1. Δημιούργησε δωρεάν λογαριασμό στο GitHub.
-2. Δημιούργησε νέο public repository με όνομα `football-ai-pro`.
-3. Ανέβασε τα `app.py` και `requirements.txt` από αυτό το ZIP.
-4. Άνοιξε το Streamlit Community Cloud και σύνδεσε το GitHub.
-5. Επίλεξε το repository και το αρχείο `app.py`, και πάτησε Deploy.
-
-## Τοπική εκκίνηση (προαιρετικά)
-Εγκατάστησε Python και τρέξε:
-    pip install -r requirements.txt
-    streamlit run app.py
-
-## Επόμενο βήμα
-Σύνδεση δωρεάν ιστορικών αποτελεσμάτων και odds, έπειτα backtesting με
-χρονολογικό διαχωρισμό. Μην προσθέσεις API keys σε public repository.
+Το μοντέλο είναι αρχική Poisson baseline εκτίμηση από γκολ υπέρ/κατά, όχι εκπαιδευμένο Machine Learning. Οι πιθανότητες δεν εγγυώνται κέρδος. Απαιτείται walk-forward backtesting και calibration πριν από οποιαδήποτε χρήση πέρα από πειραματισμό.
