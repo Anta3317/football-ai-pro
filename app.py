@@ -118,12 +118,14 @@ except Exception as exc:
 today = date.today()
 played = matches.dropna(subset=["hg", "ag"]).copy()
 upcoming = matches[matches.hg.isna()].copy()
+
 upcoming = upcoming.sort_values(["date", "time"])
 if not show_all:
     upcoming = upcoming[upcoming.date >= today]
 
 st.subheader(season_name)
 c1, c2, c3 = st.columns(3)
+
 c1.metric("Αγώνες στη βάση", len(matches))
 c2.metric("Ολοκληρωμένοι", len(played))
 c3.metric("Προγραμματισμένοι", len(matches[matches.hg.isna()]))
@@ -134,9 +136,11 @@ else:
     rows = []
     for _, m in upcoming.iterrows():
         hx, ax, n = estimate_team_rates(matches[matches.date < m.date], m.home, m.away)
+        st.write(f"DEBUG xG: {hx:.6f} – {ax:.6f}")
         ph, pd_, pa, overs, btts, _ = calculate(hx, ax)
         rows.append({
             "Ημερομηνία": m.date.strftime("%d/%m/%Y"),
+        
             "Ώρα": m.time or "—",
             "Αγωνιστική": m["round"],
             "Αγώνας": f'{m.home} – {m.away}',
