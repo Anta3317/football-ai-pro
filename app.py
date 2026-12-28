@@ -136,7 +136,7 @@ else:
     rows = []
     for _, m in upcoming.iterrows():
         hx, ax, n = estimate_team_rates(matches[matches.date < m.date], m.home, m.away)
-        st.write(f"DEBUG xG: {hx:.6f} – {ax:.6f}")
+        
         ph, pd_, pa, overs, btts, _ = calculate(hx, ax)
         rows.append({
             "Ημερομηνία": m.date.strftime("%d/%m/%Y"),
