@@ -45,7 +45,7 @@ def supabase_request(method, path="predictions", params=None, payload=None):
         return None, "Δεν έχουν ρυθμιστεί τα Supabase Secrets στο Streamlit."
     headers = {
         "apikey": key,
-        "Authorization": f"Bearer {key}",
+        
         "Content-Type": "application/json",
     }
     try:
