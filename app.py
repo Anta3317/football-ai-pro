@@ -103,6 +103,69 @@ def save_prediction(fx, hxg, axg, probs):
     }
     _, error = supabase_request("POST", payload=record)
     return error is None, error
+def save_historical_reconstructions(records):
+    """Save reconstructed V4 predictions without changing existing records."""
+    existing, error = supabase_request(
+        "GET",
+        params={
+            "select": "match_date,home_team,away_team",
+            "source_type": "eq.historical_reconstruction",
+            "limit": "10000",
+        },
+    )
+    if error:
+        return 0, error
+
+    known = {
+        (str(x["match_date"]), str(x["home_team"]), str(x["away_team"]))
+        for x in (existing or [])
+    }
+
+    now = datetime.now(timezone.utc).isoformat()
+    new_rows = []
+
+    for r in records:
+        match_day = pd.Timestamp(r["date"]).date().isoformat()
+        home, away = str(r["home"]), str(r["away"])
+        key = (match_day, home, away)
+
+        if key in known:
+            continue
+
+        probs = outcome_probabilities(r["v4_hxg"], r["v4_axg"])
+
+        new_rows.append({
+            "match_date": match_day,
+            "home_team": home,
+            "away_team": away,
+            "model_version": "V5 historical reconstruction (V4 model)",
+            "p_home": float(probs["p_home"]),
+            "p_draw": float(probs["p_draw"]),
+            "p_away": float(probs["p_away"]),
+            "over_15": float(probs["over15"]),
+            "over_25": float(probs["over25"]),
+            "over_35": float(probs["over35"]),
+            "btts_yes": float(probs["btts"]),
+            "actual_home_goals": int(r["hg"]),
+            "actual_away_goals": int(r["ag"]),
+            "source_type": "historical_reconstruction",
+            "expected_home_goals": float(r["v4_hxg"]),
+            "expected_away_goals": float(r["v4_axg"]),
+            "prediction_created_at": now,
+            "settled_at": now,
+            "is_historical_reconstruction": True,
+        })
+        known.add(key)
+
+    saved = 0
+    for start in range(0, len(new_rows), 100):
+        batch = new_rows[start:start + 100]
+        _, error = supabase_request("POST", payload=batch)
+        if error:
+            return saved, error
+        saved += len(batch)
+
+    return saved, None
 
 def load_prediction_history(limit=1000):
     params = {
@@ -479,6 +542,21 @@ with tab3:
         st.success(f"Ενημερώθηκαν με τελικό σκορ {settled_count} αποθηκευμένες προβλέψεις.")
     if settle_error:
         st.warning(settle_error)
+    st.divider()
+    st.subheader("Ανακατασκευή προηγούμενων αγώνων")
+    st.caption("Δημιουργεί ιστορικές προβλέψεις V4 με βάση αποκλειστικά δεδομένα πριν από κάθε αγώνα.")
+
+    if st.button("Ανακατασκευή ιστορικών προβλέψεων", type="primary"):
+        with st.spinner("Υπολογισμός και αποθήκευση ιστορικών προβλέψεων..."):
+            historical_records = run_backtest(matches, 40)
+            saved_count, historical_error = save_historical_reconstructions(historical_records)
+
+        if historical_error:
+            st.error("Παρουσιάστηκε πρόβλημα: " + historical_error)
+        else:
+            st.success(f"Αποθηκεύτηκαν {saved_count} νέες ιστορικές προβλέψεις.")
+            st.rerun()
+
     history, history_error = load_prediction_history()
     if history_error:
         st.error("Δεν ήταν δυνατή η ανάγνωση του ιστορικού. " + history_error)
