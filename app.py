@@ -221,18 +221,24 @@ def load_season(season):
     response.raise_for_status()
     payload = response.json()
     rows = []
+
     for item in payload.get("matches", []):
         try:
             match_date = pd.to_datetime(item.get("date"), errors="coerce")
             if pd.isna(match_date):
                 continue
+
             score = item.get("score") or {}
             full_time = score.get("ft") if isinstance(score, dict) else None
+
             if not full_time or len(full_time) < 2:
                 continue
+
             home_goals, away_goals = full_time[0], full_time[1]
+
             if home_goals is None or away_goals is None:
                 continue
+
             rows.append({
                 "date": match_date.normalize(),
                 "home": str(item.get("team1", "")).strip(),
@@ -241,8 +247,10 @@ def load_season(season):
                 "ag": int(away_goals),
                 "season": season,
             })
+
         except (TypeError, ValueError, KeyError):
             continue
+
     return rows
 
 @st.cache_data(ttl=6 * 60 * 60, show_spinner=False)
